@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angelo Media — Hệ Thống Dịch Vụ Mở Khóa & Buff Tương Tác MXH</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'soft-blue': '0 10px 30px -8px rgba(37, 99, 235, 0.14)',
+            'hover-blue': '0 18px 40px -10px rgba(37, 99, 235, 0.25)',
+            'glass': '0 8px 32px 0 rgba(37, 99, 235, 0.10)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==================== CUSTOM ANIMATIONS & DESIGN TOKENS ==================== */
+    :root {
+      --blue-primary: #2563EB;
+      --sky-accent: #0EA5E9;
+      --bg-ice: #F8FBFF;
+      --bg-soft: #EFF6FF;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #F8FBFF;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Dot Grid Background */
+    .bg-dot-grid {
+      background-image: radial-gradient(rgba(37, 99, 235, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* Floating Blobs */
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(28px, -24px) scale(1.06); }
+      66% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+    .animate-blob {
+      animation: blobFloat 14s ease-in-out infinite;
+    }
+    .animate-blob-delayed {
+      animation: blobFloat 18s ease-in-out 4s infinite;
+    }
+
+    /* Floating Status Cards */
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float-slow {
+      animation: cardFloat 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: cardFloat 6s ease-in-out 1.5s infinite;
+    }
+
+    /* Horizontal Ticker */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 34s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Logo Shimmer Effect */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(240%) skewX(-22deg); }
+    }
+    .logo-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .logo-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      animation: shimmerSweep 3.8s ease-in-out infinite;
+    }
+
+    /* CTA Button Shine Sweep */
+    .btn-cta {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .btn-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -8px rgba(37, 99, 235, 0.45);
+    }
+    .btn-cta::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.6s ease;
+    }
+    .btn-cta:hover::before {
+      left: 140%;
+    }
+
+    /* Bell Ring Animation for Admin */
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-14deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-8deg); }
+      75% { transform: rotate(4deg); }
+    }
+    .animate-bell-ring {
+      animation: bellRing 1.2s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Chat Window Pop */
+    @keyframes chatPop {
+      0% { opacity: 0; transform: translateY(16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-chat-pop {
+      animation: chatPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Typing 3 Dots */
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #2563EB;
+      display: inline-block;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Hide scrollbar utility */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Glass Navbar */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Service Card Hover */
+    .service-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 36px -12px rgba(37, 99, 235, 0.2);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Confetti Canvas for Successful Orders -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[120] hidden"></canvas>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[115] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Admin Real-time Order Banner (Only visible when Admin is logged in and new order arrives) -->
+  <div id="admin-live-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[110] w-[calc(100vw-2rem)] max-w-xl bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 text-white rounded-2xl shadow-hover-blue border border-white/30 px-4 py-3 flex items-center justify-between gap-3 animate-chat-pop">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
+        <i class="fa-solid fa-bell animate-bell-ring text-amber-300 text-lg"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-100">Đơn hàng mới vừa được tạo!</div>
+        <div id="admin-live-banner-text" class="text-sm font-semibold truncate">Khách hàng vừa đặt dịch vụ mới.</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <button onclick="openAdminModal('orders'); hideAdminLiveBanner();" class="px-3 py-1.5 rounded-xl bg-white text-blue-700 text-xs font-extrabold hover:bg-blue-50 transition">
+        Xem ngay
+      </button>
+      <button onclick="hideAdminLiveBanner()" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="sticky top-0 z-50 glass-nav border-b border-blue-100/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 sm:h-18 flex items-center justify-between gap-3">
+        <!-- Brand Logo SVG -->
+        <a href="#top" class="flex items-center gap-2.5 group flex-shrink-0">
+          <div class="logo-shimmer w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 p-1.5 shadow-soft-blue flex items-center justify-center">
+            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Angelo Media Logo">
+              <defs>
+                <linearGradient id="angeloShield" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+                  <stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.9"/>
+                </linearGradient>
+              </defs>
+              <!-- Angel Wings embracing shield -->
+              <path d="M12 24C6 22 4 16 7 12C11 15 16 17 22 18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+              <path d="M11 32C6 31 5 26 8 23C12 25 16 26 21 26" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M52 24C58 22 60 16 57 12C53 15 48 17 42 18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+              <path d="M53 32C58 31 59 26 56 23C52 25 48 26 43 26" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round"/>
+              <!-- Shield Outline -->
+              <path d="M32 8L50 15V31C50 43 42.5 52.5 32 56C21.5 52.5 14 43 14 31V15L32 8Z" fill="url(#angeloShield)" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Stylized Letter A -->
+              <path d="M32 18L22.5 43H27.8L29.7 37.5H34.3L36.2 43H41.5L32 18ZM30.8 33.4L32 29.4L33.2 33.4H30.8Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 bg-clip-text text-transparent">
+              Angelo Media
+            </div>
+            <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 tracking-wide">
+              Mở Khóa &amp; Buff MXH 24/7
+            </div>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold text-slate-600">
+          <a href="#services" class="px-3.5 py-2 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition">Dịch vụ</a>
+          <a href="#services" onclick="setCategoryFilter('unlock')" class="px-3.5 py-2 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition">Mở khóa MXH</a>
+          <a href="#services" onclick="setCategoryFilter('buff')" class="px-3.5 py-2 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition">Buff tương tác</a>
+          <a href="#orders-section" class="px-3.5 py-2 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition">Đơn hàng của tôi</a>
+          <a href="#why-us" class="px-3.5 py-2 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition">Cam kết</a>
+        </nav>
+
+        <!-- Right User / Auth Controls -->
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <!-- Admin Only Controls (Hidden by default; shown strictly when Admin logs in) -->
+          <div id="nav-admin-controls" class="hidden items-center gap-2">
+            <!-- Admin Notification Bell -->
+            <div class="relative">
+              <button id="admin-bell-btn" onclick="toggleAdminNotifDropdown()" title="Thông báo đơn hàng mới" class="relative w-10 h-10 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center transition">
+                <i id="admin-bell-icon" class="fa-solid fa-bell text-base"></i>
+                <span id="admin-notif-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white shadow-sm">0</span>
+              </button>
+              <!-- Notification Dropdown -->
+              <div id="admin-notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-blue-100 shadow-hover-blue overflow-hidden z-50">
+                <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-sky-500 text-white flex items-center justify-between">
+                  <span class="font-bold text-sm"><i class="fa-solid fa-bell mr-1.5"></i>Thông báo đơn mới</span>
+                  <button onclick="markAllNotifsRead()" class="text-[11px] font-semibold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg transition">Đánh dấu đã đọc</button>
+                </div>
+                <div id="admin-notif-list" class="max-h-80 overflow-y-auto divide-y divide-blue-50"></div>
+              </div>
+            </div>
+
+            <!-- Admin Dashboard Button -->
+            <button onclick="openAdminModal('overview')" class="px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-700 to-indigo-600 text-white text-xs sm:text-sm font-bold shadow-soft-blue hover:opacity-95 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span class="hidden sm:inline">Quản trị Admin</span>
+            </button>
+          </div>
+
+          <!-- Logged-in Customer Info -->
+          <div id="nav-user-controls" class="hidden items-center gap-2">
+            <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200/80">
+              <div class="text-right leading-tight">
+                <div class="text-xs font-bold text-slate-800 flex items-center justify-end gap-1.5">
+                  <span id="nav-username">khach1</span>
+                  <span id="nav-tier-badge" class="px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-bold">Thành viên</span>
+                </div>
+                <div id="nav-balance" class="text-xs font-extrabold text-blue-600">0đ</div>
+              </div>
+            </div>
+            <button onclick="openTopupModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-wallet"></i>
+              <span>Nạp</span>
+            </button>
+            <button onclick="logout()" title="Đăng xuất" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center transition">
+              <i class="fa-solid fa-right-from-bracket text-sm"></i>
+            </button>
+          </div>
+
+          <!-- Guest Auth Buttons -->
+          <div id="nav-guest-controls" class="flex items-center gap-2">
+            <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold transition">
+              Đăng nhập
+            </button>
+            <button onclick="openAuthModal('register')" class="px-3.5 py-2 rounded-xl btn-cta text-white text-xs sm:text-sm font-bold shadow-soft-blue">
+              Đăng ký
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TICKER BAR ==================== -->
+  <div class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white py-2 overflow-hidden border-b border-blue-400/30">
+    <div class="ticker-track text-xs sm:text-sm font-semibold tracking-wide">
+      <div class="flex items-center gap-8 pr-8">
+        <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Hệ thống Angelo Media hoạt động tự động 24/7 — Xử lý siêu tốc</span>
+        <span><i class="fa-solid fa-unlock-keyhole text-sky-200 mr-1.5"></i>Mở khóa Facebook 956 / 282 / 2FA tỷ lệ thành công 99%</span>
+        <span><i class="fa-solid fa-fire text-amber-300 mr-1.5"></i>Buff Like, Follow, View TikTok &amp; Facebook Server VIP lên ngay sau 3 phút</span>
+        <span><i class="fa-solid fa-shield-check text-emerald-300 mr-1.5"></i>Cam kết bảo hành rõ ràng — Tự động hoàn tiền 100% nếu hủy đơn</span>
+        <span><i class="fa-solid fa-crown text-amber-300 mr-1.5"></i>Chiết khấu tự động lên đến 15% cho tài khoản VIP &amp; Đại lý</span>
+      </div>
+      <div class="flex items-center gap-8 pr-8" aria-hidden="true">
+        <span><i class="fa-solid fa-bolt text-amber-300 mr-1.5"></i>Hệ thống Angelo Media hoạt động tự động 24/7 — Xử lý siêu tốc</span>
+        <span><i class="fa-solid fa-unlock-keyhole text-sky-200 mr-1.5"></i>Mở khóa Facebook 956 / 282 / 2FA tỷ lệ thành công 99%</span>
+        <span><i class="fa-solid fa-fire text-amber-300 mr-1.5"></i>Buff Like, Follow, View TikTok &amp; Facebook Server VIP lên ngay sau 3 phút</span>
+        <span><i class="fa-solid fa-shield-check text-emerald-300 mr-1.5"></i>Cam kết bảo hành rõ ràng — Tự động hoàn tiền 100% nếu hủy đơn</span>
+        <span><i class="fa-solid fa-crown text-amber-300 mr-1.5"></i>Chiết khấu tự động lên đến 15% cho tài khoản VIP &amp; Đại lý</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="top" class="relative overflow-hidden bg-dot-grid pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <!-- Floating Blue Blobs -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-blue-400/20 blur-3xl animate-blob"></div>
+    <div class="pointer-events-none absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sky-400/20 blur-3xl animate-blob-delayed"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 space-y-6 reveal">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-200 shadow-soft-blue text-xs font-bold text-blue-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Nền tảng dịch vụ mạng xã hội hàng đầu Việt Nam
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.15] text-slate-900">
+            Giải Pháp <span class="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-transparent">Mở Khóa</span> &amp; <span class="bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">Buff Tương Tác</span> Đa Nền Tảng
+          </h1>
+
+          <p class="text-slate-600 text-base sm:text-lg max-w-2xl leading-relaxed">
+            <strong>Angelo Media</strong> chuyên khôi phục tài khoản Facebook, TikTok, Instagram, YouTube, Zalo, X bị khóa/hack và cung cấp hệ thống SMM Panel tăng tương tác siêu tốc, an toàn tuyệt đối, bảo hành minh bạch 24/7.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="#services" class="btn-cta px-6 py-3.5 rounded-2xl text-white font-bold text-sm sm:text-base shadow-soft-blue flex items-center gap-2">
+              <i class="fa-solid fa-rocket"></i>
+              Khám phá dịch vụ ngay
+            </a>
+            <button onclick="toggleAiChat(true)" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 font-bold text-sm sm:text-base shadow-soft-blue transition flex items-center gap-2">
+              <i class="fa-solid fa-headset"></i>
+              Tư vấn với Nhân Sự 24/7
+            </button>
+          </div>
+
+          <!-- Animated Counters -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-4 max-w-xl">
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3.5 sm:p-4 border border-blue-100 shadow-soft-blue">
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-blue-600">
+                <span class="counter" data-target="48500">0</span>+
+              </div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">Đơn hoàn thành</div>
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3.5 sm:p-4 border border-blue-100 shadow-soft-blue">
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-sky-600">
+                <span class="counter" data-target="99">0</span>%
+              </div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">Tỷ lệ thành công</div>
+            </div>
+            <div class="bg-white/90 backdrop-blur rounded-2xl p-3.5 sm:p-4 border border-blue-100 shadow-soft-blue">
+              <div class="font-display font-extrabold text-xl sm:text-2xl text-blue-700">
+                <span class="counter" data-target="24">0</span>/7
+              </div>
+              <div class="text-xs font-semibold text-slate-500 mt-0.5">Hỗ trợ tức thì</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Visual Floating Cards -->
+        <div class="lg:col-span-5 relative reveal">
+          <div class="relative bg-white rounded-3xl p-6 border border-blue-100 shadow-hover-blue">
+            <div class="flex items-center justify-between pb-4 border-b border-blue-50">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center shadow-sm">
+                  <i class="fa-solid fa-shield-halved text-lg"></i>
+                </div>
+                <div>
+                  <div class="font-display font-extrabold text-sm text-slate-800">Hệ Thống Xử Lý Tự Động</div>
+                  <div class="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Máy chủ hoạt động ổn định
+                  </div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold">LIVE</span>
+            </div>
+
+            <div class="space-y-3.5 mt-4">
+              <div class="p-3.5 rounded-2xl bg-[#F8FBFF] border border-blue-100 flex items-center justify-between animate-float-slow">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+                    <i class="fa-brands fa-facebook-f"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Mở khóa 956 (Két sắt tím)</div>
+                    <div class="text-[11px] text-slate-500">Hoàn thành sau 2 giờ 15 phút</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">Thành công</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#F8FBFF] border border-blue-100 flex items-center justify-between animate-float-delayed">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                    <i class="fa-brands fa-tiktok"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Buff 10.000 Follow TikTok VIP</div>
+                    <div class="text-[11px] text-slate-500">Server 3 Siêu tốc • Đã chạy 100%</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold">Hoàn tất</span>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#F8FBFF] border border-blue-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center">
+                    <i class="fa-brands fa-instagram"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Khôi phục Instagram bị Hack</div>
+                    <div class="text-[11px] text-slate-500">Bảo hành 60 ngày • An toàn 100%</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-bold">Đang chạy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SERVICES CATALOG SECTION ==================== -->
+  <section id="services" class="py-14 sm:py-20 bg-white border-t border-blue-100/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+          Danh mục dịch vụ
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900">
+          Dịch Vụ <span class="text-blue-600">Mở Khóa</span> &amp; <span class="text-sky-500">Buff Tương Tác</span>
+        </h2>
+        <p class="text-slate-500 text-sm sm:text-base mt-2.5">
+          Chọn nhanh nhóm dịch vụ, lọc theo nền tảng hoặc tìm kiếm tức thì để đặt đơn chỉ trong 10 giây.
+        </p>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="bg-[#F8FBFF] p-4 sm:p-5 rounded-3xl border border-blue-100 shadow-soft-blue mb-8 space-y-4 reveal">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Category Switcher -->
+          <div class="inline-flex p-1 rounded-2xl bg-white border border-blue-100 shadow-sm self-start">
+            <button id="cat-btn-all" onclick="setCategoryFilter('all')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm">
+              Tất cả dịch vụ
+            </button>
+            <button id="cat-btn-unlock" onclick="setCategoryFilter('unlock')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-blue-700">
+              <i class="fa-solid fa-unlock-keyhole mr-1"></i>Mở khóa MXH
+            </button>
+            <button id="cat-btn-buff" onclick="setCategoryFilter('buff')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-blue-700">
+              <i class="fa-solid fa-chart-line mr-1"></i>Buff tương tác
+            </button>
+          </div>
+
+          <!-- Instant Search -->
+          <div class="relative w-full md:w-80">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="service-search" type="text" oninput="renderServices()" placeholder="Tìm dịch vụ (956, TikTok, Follow...)" class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-blue-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition" />
+          </div>
+        </div>
+
+        <!-- Platform Filter Pills -->
+        <div id="platform-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Services Grid -->
+      <div id="services-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CUSTOMER ORDER HISTORY SECTION ==================== -->
+  <section id="orders-section" class="py-14 sm:py-20 bg-[#F8FBFF] border-t border-blue-100/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-white border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-2">
+            Theo dõi trực tiếp
+          </span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+            Lịch Sử Đơn Hàng Của Bạn
+          </h2>
+        </div>
+        <button onclick="openTopupModal()" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-bold shadow-sm transition">
+          <i class="fa-solid fa-qrcode mr-1.5"></i>Nạp tiền VietQR
+        </button>
+      </div>
+
+      <div id="customer-orders-container" class="bg-white rounded-3xl border border-blue-100 shadow-soft-blue p-5 sm:p-6 reveal">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== WHY CHOOSE US SECTION ==================== -->
+  <section id="why-us" class="py-14 sm:py-20 bg-white border-t border-blue-100/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+          Cam kết chất lượng
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+          Tại Sao Khách Hàng Chọn <span class="text-blue-600">Angelo Media</span>?
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="p-6 rounded-3xl bg-[#F8FBFF] border border-blue-100 shadow-soft-blue reveal">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center text-xl mb-4 shadow-sm">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Xử Lý Siêu Tốc</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Hệ thống SMM Panel tự động lên đơn sau 3 phút, hỗ trợ gói Hỏa tốc ưu tiên cho dịch vụ mở khóa.</p>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-[#F8FBFF] border border-blue-100 shadow-soft-blue reveal">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center text-xl mb-4 shadow-sm">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Bảo Mật Tuyệt Đối</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Không yêu cầu mật khẩu với dịch vụ Buff tương tác. Thông tin mở khóa được mã hóa và bảo vệ nghiêm ngặt.</p>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-[#F8FBFF] border border-blue-100 shadow-soft-blue reveal">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center text-xl mb-4 shadow-sm">
+            <i class="fa-solid fa-rotate-left"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Hoàn Tiền 100%</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Tự động hoàn 100% số tiền về ví ngay lập tức nếu đơn hàng bị hủy hoặc không thể thực hiện.</p>
+        </div>
+
+        <div class="p-6 rounded-3xl bg-[#F8FBFF] border border-blue-100 shadow-soft-blue reveal">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white flex items-center justify-center text-xl mb-4 shadow-sm">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Chiết Khấu VIP 15%</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Ưu đãi tự động theo cấp bậc: CTV giảm 5%, Đại lý giảm 10% và VIP giảm ngay 15% mọi đơn hàng.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 p-1.5 flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M32 8L50 15V31C50 43 42.5 52.5 32 56C21.5 52.5 14 43 14 31V15L32 8Z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 18L22.5 43H27.8L29.7 37.5H34.3L36.2 43H41.5L32 18ZM30.8 33.4L32 29.4L33.2 33.4H30.8Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-extrabold text-white text-lg">Angelo Media</div>
+          <div class="text-xs text-slate-400">Hệ thống Mở Khóa &amp; Buff Tương Tác MXH Chuyên Nghiệp</div>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 text-center md:text-right">
+        &copy; 2026 Angelo Media. Bảo lưu mọi quyền. Hỗ trợ khách hàng 24/7 qua trợ lý AI Nhân Sự 24/7.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== AUTH MODAL (STRICTLY NO ADMIN HINTS) ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-blue-100 shadow-hover-blue overflow-hidden animate-chat-pop">
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white flex items-center justify-between">
+        <h3 id="auth-modal-title" class="font-display font-extrabold text-lg">Đăng nhập tài khoản</h3>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-xl hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6">
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-blue-50 mb-5">
+          <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-sm font-bold bg-white text-blue-700 shadow-sm transition">Đăng nhập</button>
+          <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-blue-700 transition">Đăng ký</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tên đăng nhập</label>
+            <input id="auth-username" type="text" required placeholder="Nhập tên đăng nhập..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu</label>
+            <input id="auth-password" type="password" required placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div id="auth-fullname-wrap" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Họ và tên hiển thị</label>
+            <input id="auth-fullname" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl btn-cta text-white font-bold text-sm shadow-soft-blue">
+            Đăng nhập ngay
+          </button>
+        </form>
+
+        <!-- Customer Demo Quick Button Only (No Admin Info Anywhere) -->
+        <div class="mt-5 pt-4 border-t border-blue-100 text-center">
+          <p class="text-xs text-slate-500 mb-2.5">Muốn trải nghiệm đặt đơn ngay?</p>
+          <button type="button" onclick="quickDemoCustomer()" class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">
+            <i class="fa-solid fa-user-check mr-1.5"></i>Dùng thử tài khoản khách (khach1 / 123 — Có sẵn 2.000.000đ)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ORDER MODAL (ADAPTIVE: UNLOCK & BUFF) ==================== -->
+  <div id="order-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-blue-100 shadow-hover-blue overflow-hidden my-auto animate-chat-pop">
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white flex items-center justify-between">
+        <div>
+          <div id="order-modal-badge" class="text-[11px] font-bold uppercase tracking-wider text-sky-100">Đặt dịch vụ</div>
+          <h3 id="order-modal-title" class="font-display font-extrabold text-lg leading-tight">Tên dịch vụ</h3>
+        </div>
+        <button onclick="closeOrderModal()" class="w-8 h-8 rounded-xl hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="order-form" onsubmit="handleOrderSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="order-service-id" />
+
+        <!-- Target Link / UID -->
+        <div>
+          <label id="order-target-label" class="block text-xs font-bold text-slate-700 mb-1.5">Link / UID tài khoản cần xử lý *</label>
+          <input id="order-target" type="text" required placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- UNLOCK SPECIFIC FIELDS -->
+        <div id="order-unlock-fields" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Zalo / SĐT liên hệ nhận kết quả *</label>
+            <input id="order-contact" type="text" placeholder="Nhập SĐT hoặc Zalo của bạn..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Tốc độ xử lý</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="unlockSpeed" value="standard" checked onchange="recalcOrderTotal()" class="peer hidden" />
+                <div class="p-3 rounded-xl border border-blue-200 bg-[#F8FBFF] peer-checked:bg-blue-50 peer-checked:border-blue-600 transition">
+                  <div class="text-xs font-extrabold text-slate-800">Tiêu chuẩn</div>
+                  <div class="text-[11px] text-slate-500">Giá gốc • Ổn định</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="unlockSpeed" value="express" onchange="recalcOrderTotal()" class="peer hidden" />
+                <div class="p-3 rounded-xl border border-blue-200 bg-[#F8FBFF] peer-checked:bg-blue-50 peer-checked:border-blue-600 transition">
+                  <div class="text-xs font-extrabold text-blue-700"><i class="fa-solid fa-bolt text-amber-500 mr-1"></i>Hỏa tốc (+20%)</div>
+                  <div class="text-[11px] text-slate-500">Ưu tiên xử lý ngay</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- BUFF SPECIFIC FIELDS -->
+        <div id="order-buff-fields" class="hidden space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-slate-700">Số lượng cần tăng *</label>
+              <span id="order-minmax-hint" class="text-[11px] font-semibold text-blue-600">Min 100 — Max 100.000</span>
+            </div>
+            <input id="order-qty" type="number" min="100" value="1000" oninput="recalcOrderTotal()" class="w-full px-4 py-2.5 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm font-bold focus:outline-none focus:border-blue-500" />
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" onclick="addBuffQty(500)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">+500</button>
+              <button type="button" onclick="addBuffQty(1000)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">+1.000</button>
+              <button type="button" onclick="addBuffQty(5000)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">+5.000</button>
+              <button type="button" onclick="addBuffQty(10000)" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition">+10.000</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Chọn Server chất lượng</label>
+            <div class="space-y-2">
+              <label class="cursor-pointer block">
+                <input type="radio" name="buffServer" value="1" checked onchange="recalcOrderTotal()" class="peer hidden" />
+                <div class="p-3 rounded-xl border border-blue-200 bg-[#F8FBFF] peer-checked:bg-blue-50 peer-checked:border-blue-600 flex items-center justify-between transition">
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Server 1 — Tiêu chuẩn</div>
+                    <div class="text-[11px] text-slate-500">Tốc độ ổn định, tiết kiệm chi phí</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold">x1.0</span>
+                </div>
+              </label>
+              <label class="cursor-pointer block">
+                <input type="radio" name="buffServer" value="1.35" onchange="recalcOrderTotal()" class="peer hidden" />
+                <div class="p-3 rounded-xl border border-blue-200 bg-[#F8FBFF] peer-checked:bg-blue-50 peer-checked:border-blue-600 flex items-center justify-between transition">
+                  <div>
+                    <div class="text-xs font-extrabold text-blue-700">Server 2 — Nhanh &amp; Bảo hành 30 ngày</div>
+                    <div class="text-[11px] text-slate-500">Tương tác thật chất lượng cao, ít tụt</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[11px] font-bold">x1.35</span>
+                </div>
+              </label>
+              <label class="cursor-pointer block">
+                <input type="radio" name="buffServer" value="1.7" onchange="recalcOrderTotal()" class="peer hidden" />
+                <div class="p-3 rounded-xl border border-blue-200 bg-[#F8FBFF] peer-checked:bg-blue-50 peer-checked:border-blue-600 flex items-center justify-between transition">
+                  <div>
+                    <div class="text-xs font-extrabold text-indigo-700"><i class="fa-solid fa-crown text-amber-500 mr-1"></i>Server 3 — VIP Siêu tốc (BH 90 ngày)</div>
+                    <div class="text-[11px] text-slate-500">Lên ngay sau 3 phút, ưu tiên hàng đầu</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[11px] font-bold">x1.7</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Ghi chú thêm (tùy chọn)</label>
+          <textarea id="order-note" rows="2" placeholder="Mô tả tình trạng tài khoản hoặc yêu cầu riêng..." class="w-full px-4 py-2 rounded-xl bg-[#F8FBFF] border border-blue-200 text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <!-- Price Summary -->
+        <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Tạm tính:</span>
+            <span id="order-subtotal" class="font-bold">0đ</span>
+          </div>
+          <div class="flex justify-between text-emerald-700">
+            <span>Chiết khấu cấp bậc (<span id="order-discount-label">0%</span>):</span>
+            <span id="order-discount-val" class="font-bold">-0đ</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-blue-200 text-sm">
+            <span class="font-extrabold text-slate-800">Tổng thanh toán:</span>
+            <span id="order-total" class="font-display font-extrabold text-lg text-blue-700">0đ</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl btn-cta text-white font-bold text-sm shadow-soft-blue">
+          <i class="fa-solid fa-cart-shopping mr-1.5"></i>Xác nhận thanh toán &amp; Lên đơn
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-[95] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-blue-100 shadow-hover-blue overflow-hidden animate-chat-pop">
+      <div class="p-6 text-center bg-gradient-to-b from-blue-50 to-white border-b border-blue-100">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-3">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="font-display font-extrabold text-xl text-slate-900">Đặt Đơn Thành Công!</h3>
+        <p class="text-xs text-slate-500 mt-1">Đơn hàng của bạn đã được chuyển tới hệ thống xử lý.</p>
+      </div>
+      <div id="receipt-body" class="p-6 space-y-2.5 text-sm"></div>
+      <div class="px-6 pb-6">
+        <button onclick="closeReceiptModal()" class="w-full py-3 rounded-xl btn-cta text-white font-bold text-sm">
+          Đóng &amp; Theo dõi đơn hàng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOP-UP VIETQR MODAL ==================== -->
+  <div id="topup-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full border border-blue-100 shadow-hover-blue overflow-hidden animate-chat-pop">
+      <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-sky-500 text-white flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg"><i class="fa-solid fa-qrcode mr-2"></i>Nạp Tiền Tự Động VietQR</h3>
+        <button onclick="closeTopupModal()" class="w-8 h-8 rounded-xl hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 text-center space-y-4">
+        <div class="p-3 bg-[#F8FBFF] border border-blue-200 rounded-2xl inline-block">
+          <img id="vietqr-img" src="https://img.vietqr.io/image/MB-999988886666-compact2.png?amount=500000&addInfo=ANGELO" alt="Mã VietQR Nạp Tiền" onerror="this.src='https://placehold.co/240x240/EFF6FF/2563EB?text=VietQR+MB+Bank'" class="w-52 h-52 object-contain rounded-xl mx-auto" />
+        </div>
+        <div class="text-left bg-[#F8FBFF] p-4 rounded-2xl border border-blue-100 space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Ngân hàng:</span><span class="font-bold text-slate-800">MB Bank (Quân Đội)</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Số tài khoản:</span><span class="font-bold text-blue-700">999988886666</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Chủ tài khoản:</span><span class="font-bold text-slate-800">ANGELO MEDIA</span></div>
+          <div class="flex justify-between items-center pt-1.5 border-t border-blue-100">
+            <span class="text-slate-500">Nội dung CK:</span>
+            <span class="flex items-center gap-1.5">
+              <strong id="topup-memo" class="text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">ANGELO</strong>
+              <button onclick="copyTopupMemo()" class="text-blue-600 hover:text-blue-800"><i class="fa-regular fa-copy"></i></button>
+            </span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500">Tiền sẽ tự động cộng vào tài khoản sau 1–3 phút kể từ khi chuyển khoản thành công.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD MODAL ==================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-[92] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-6xl w-full h-[90vh] border border-blue-200 shadow-2xl flex flex-col overflow-hidden animate-chat-pop">
+      <!-- Header -->
+      <div class="px-5 py-4 bg-gradient-to-r from-blue-800 via-blue-700 to-sky-600 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-extrabold text-base sm:text-lg leading-tight">Bảng Điều Khiển Quản Trị</h3>
+            <p class="text-xs text-blue-100">Quản lý đơn hàng, thành viên, cộng tiền, phân quyền &amp; dịch vụ</p>
+          </div>
+        </div>
+        <button onclick="closeAdminModal()" class="w-9 h-9 rounded-xl hover:bg-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 py-2.5 bg-[#F8FBFF] border-b border-blue-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button id="admin-tab-overview" onclick="switchAdminTab('overview')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-blue-600 text-white">Tổng quan</button>
+        <button id="admin-tab-orders" onclick="switchAdminTab('orders')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-blue-100">Đơn hàng</button>
+        <button id="admin-tab-users" onclick="switchAdminTab('users')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-blue-100">Thành viên &amp; Cộng tiền</button>
+        <button id="admin-tab-services" onclick="switchAdminTab('services')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-blue-100">Quản lý dịch vụ</button>
+      </div>
+
+      <!-- Content -->
+      <div id="admin-tab-content" class="flex-1 overflow-y-auto p-5 bg-white">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI CHATBOX: NHÂN SỰ 24/7 ==================== -->
+  <div id="ai-chat-widget" class="fixed bottom-5 right-5 z-[95] flex flex-col items-end gap-3">
+    <!-- Chat Window -->
+    <div id="ai-chat-window" class="hidden w-[calc(100vw-2rem)] sm:w-[390px] h-[540px] max-h-[80vh] bg-white rounded-3xl border border-blue-200/90 shadow-2xl flex-col overflow-hidden animate-chat-pop">
+      <!-- Chat Header -->
+      <div class="px-4 py-3.5 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="relative w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-headset text-lg text-white"></i>
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-blue-600"></span>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-sm leading-tight flex items-center gap-1.5">
+              Nhân Sự 24/7
+              <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-white/20 font-semibold">AI</span>
+            </div>
+            <div class="text-[11px] text-blue-100 flex items-center gap-1.5 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              Trợ lý AI Angelo Media &bull; Hỗ trợ 24/7
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="clearAiChatHistory()" title="Làm mới cuộc trò chuyện" class="w-8 h-8 rounded-xl hover:bg-white/15 text-white/90 hover:text-white flex items-center justify-center transition">
+            <i class="fa-regular fa-trash-can text-xs"></i>
+          </button>
+          <button onclick="toggleAiChat()" title="Thu gọn" class="w-8 h-8 rounded-xl hover:bg-white/15 text-white/90 hover:text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-minus text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#F8FBFF]"></div>
+
+      <!-- Quick Replies -->
+      <div id="ai-quick-replies" class="px-3 py-2 bg-white border-t border-blue-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" onclick="sendQuickReply('Mở khóa Facebook 956 giá bao nhiêu?')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition">
+          Mở khóa Facebook 956 giá bao nhiêu?
+        </button>
+        <button type="button" onclick="sendQuickReply('Tư vấn Buff Follow TikTok uy tín')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition">
+          Tư vấn Buff Follow TikTok uy tín
+        </button>
+        <button type="button" onclick="sendQuickReply('Cách nạp tiền VietQR & chiết khấu VIP')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition">
+          Cách nạp tiền &amp; chiết khấu VIP
+        </button>
+        <button type="button" onclick="sendQuickReply('Chính sách bảo hành hoàn tiền')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-bold transition">
+          Chính sách bảo hành hoàn tiền
+        </button>
+      </div>
+
+      <!-- Input -->
+      <form id="ai-chat-form" onsubmit="handleAiChatSubmit(event)" class="p-3 bg-white border-t border-blue-100 flex items-center gap-2">
+        <input id="ai-chat-input" type="text" autocomplete="off" placeholder="Nhắn tin cho Nhân Sự 24/7..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-blue-50/60 border border-blue-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white" />
+        <button id="ai-chat-send-btn" type="submit" class="w-10 h-10 rounded-xl btn-cta text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Button + Tooltip -->
+    <div class="flex items-center gap-3">
+      <div id="ai-chat-tooltip" onclick="toggleAiChat()" class="cursor-pointer hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-blue-200 shadow-soft-blue text-xs font-bold text-slate-700 hover:text-blue-700 transition">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Cần tư vấn? Hỏi Nhân Sự 24/7
+      </div>
+      <button onclick="toggleAiChat()" aria-label="Mở chatbox AI Nhân Sự 24/7" class="relative w-14 h-14 rounded-2xl btn-cta text-white shadow-hover-blue flex items-center justify-center group">
+        <i id="ai-fab-icon" class="fa-solid fa-comments text-2xl transition-transform duration-300 group-hover:scale-110"></i>
+        <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, SEED DATA & STORAGE
+    // =========================================================================
+    const STORAGE_KEYS = {
+      USERS: 'angelo_media_users_v5',
+      SERVICES: 'angelo_media_services_v5',
+      ORDERS: 'angelo_media_orders_v5',
+      TXS: 'angelo_media_txs_v5',
+      NOTIFS: 'angelo_media_notifs_v5',
+      SESSION: 'angelo_media_session_v5',
+      CHAT: 'angelo_nhansu247_chat_v1',
+    };
+
+    const TIER_DISCOUNTS = {
+      'Thành viên': 0,
+      'CTV': 5,
+      'Đại lý': 10,
+      'VIP': 15,
+      'Cộng tác viên quản trị': 10,
+      'Admin': 15,
+    };
+
+    const PLATFORM_META = {
+      Facebook: { icon: 'fa-brands fa-facebook-f', color: 'bg-blue-600 text-white' },
+      TikTok: { icon: 'fa-brands fa-tiktok', color: 'bg-slate-900 text-white' },
+      Instagram: { icon: 'fa-brands fa-instagram', color: 'bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white' },
+      YouTube: { icon: 'fa-brands fa-youtube', color: 'bg-red-600 text-white' },
+      Zalo: { icon: 'fa-solid fa-comment-dots', color: 'bg-sky-500 text-white' },
+      X: { icon: 'fa-brands fa-x-twitter', color: 'bg-slate-800 text-white' },
+      Telegram: { icon: 'fa-brands fa-telegram', color: 'bg-sky-500 text-white' },
+      Shopee: { icon: 'fa-solid fa-bag-shopping', color: 'bg-orange-500 text-white' },
+    };
+
+    const DEFAULT_USERS = [
+      {
+        username: 'bhuy',
+        password: '123',
+        fullname: 'Quản trị viên',
+        role: 'Admin',
+        balance: 99000000,
+        permissions: { approveOrders: true, addBalance: true, manageServices: true, assignRoles: true },
+        createdAt: '2026-01-01',
+      },
+      {
+        username: 'khach1',
+        password: '123',
+        fullname: 'Nguyễn Minh Khang',
+        role: 'Thành viên',
+        balance: 2000000,
+        permissions: { approveOrders: false, addBalance: false, manageServices: false, assignRoles: false },
+        createdAt: '2026-05-12',
+      },
+    ];
+
+    const DEFAULT_SERVICES = [
+      // ---- NHÓM 1: MỞ KHÓA MẠNG XÃ HỘI ----
+      { id: 'fb-956', category: 'unlock', platform: 'Facebook', name: 'Mở khóa Facebook 956 (Két sắt tím)', price: 350000, time: '1 - 12 giờ', warranty: '30 ngày', desc: 'Mở khóa dạng 956 két sắt tím tỷ lệ về 99%, hỗ trợ nick chính chủ & không chính chủ.', active: true, badge: 'Hot' },
+      { id: 'fb-282', category: 'unlock', platform: 'Facebook', name: 'Mở khóa Facebook 282 (Đình chỉ / XMDT)', price: 450000, time: '6 - 24 giờ', warranty: '30 ngày', desc: 'Kháng nghị tài khoản bị đình chỉ 180 ngày, xác minh danh tính nhanh chóng.', active: true, badge: 'Phổ biến' },
+      { id: 'fb-2fa', category: 'unlock', platform: 'Facebook', name: 'Gỡ bảo mật 2FA / Trình tạo mã', price: 300000, time: '1 - 6 giờ', warranty: '30 ngày', desc: 'Gỡ xác thực 2 yếu tố khi mất số điện thoại hoặc mất ứng dụng Authenticator.', active: true },
+      { id: 'fb-hack', category: 'unlock', platform: 'Facebook', name: 'Khôi phục Facebook bị Hack đổi Email/SĐT', price: 650000, time: '12 - 48 giờ', warranty: '60 ngày', desc: 'Lấy lại tài khoản bị kẻ gian chiếm đoạt, đổi toàn bộ thông tin bảo mật.', active: true, badge: 'Chuyên sâu' },
+      { id: 'tt-unlock', category: 'unlock', platform: 'TikTok', name: 'Mở khóa TikTok bị cấm vĩnh viễn / Gỡ gậy', price: 550000, time: '12 - 36 giờ', warranty: '30 ngày', desc: 'Kháng nghị kênh TikTok bị đình chỉ, gỡ gậy vi phạm tiêu chuẩn cộng đồng.', active: true, badge: 'Hot' },
+      { id: 'ig-unlock', category: 'unlock', platform: 'Instagram', name: 'Khôi phục Instagram bị Hack / Vô hiệu hóa', price: 500000, time: '12 - 48 giờ', warranty: '45 ngày', desc: 'Lấy lại tài khoản Instagram bị vô hiệu hóa hoặc bị chiếm quyền truy cập.', active: true },
+      { id: 'yt-unlock', category: 'unlock', platform: 'YouTube', name: 'Khôi phục kênh YouTube bị Hack / Tạm ngưng', price: 950000, time: '24 - 72 giờ', warranty: '60 ngày', desc: 'Hỗ trợ làm việc trực tiếp khôi phục kênh YouTube bị hack hoặc tạm ngưng.', active: true },
+      { id: 'zl-unlock', category: 'unlock', platform: 'Zalo', name: 'Mở khóa Zalo bị vô hiệu hóa / Khóa tạm thời', price: 400000, time: '6 - 24 giờ', warranty: '30 ngày', desc: 'Hỗ trợ mở lại tài khoản Zalo bị khóa do vi phạm chính sách hoặc báo cáo.', active: true },
+      { id: 'x-unlock', category: 'unlock', platform: 'X', name: 'Mở khóa tài khoản X (Twitter) bị đình chỉ', price: 450000, time: '12 - 48 giờ', warranty: '30 ngày', desc: 'Kháng nghị mở khóa tài khoản X bị tạm ngưng, hạn chế tương tác.', active: true },
+
+      // ---- NHÓM 2: BUFF TƯƠNG TÁC ĐA NỀN TẢNG (SMM PANEL) ----
+      { id: 'buff-fb-like', category: 'buff', platform: 'Facebook', name: 'Buff Like bài viết Facebook', price: 25, unit: 'like', min: 100, max: 100000, time: '3 - 15 phút', warranty: 'Theo Server', desc: 'Tăng lượt thích bài viết, ảnh, video Facebook nhanh chóng, an toàn.', active: true, badge: 'Bán chạy' },
+      { id: 'buff-fb-follow', category: 'buff', platform: 'Facebook', name: 'Buff Follow trang cá nhân / Fanpage', price: 45, unit: 'follow', min: 100, max: 100000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng người theo dõi thật giúp tăng độ uy tín cho tài khoản bán hàng & thương hiệu.', active: true },
+      { id: 'buff-fb-cmt', category: 'buff', platform: 'Facebook', name: 'Buff Comment Seeding Facebook', price: 350, unit: 'comment', min: 10, max: 5000, time: '5 - 20 phút', warranty: 'Theo Server', desc: 'Bình luận tự nhiên theo nội dung yêu cầu, kích thích khách mua hàng.', active: true },
+      { id: 'buff-fb-share', category: 'buff', platform: 'Facebook', name: 'Buff Share bài viết Facebook', price: 120, unit: 'share', min: 50, max: 50000, time: '5 - 20 phút', warranty: 'Theo Server', desc: 'Chia sẻ bài viết công khai giúp tăng tiếp cận tự nhiên.', active: true },
+      { id: 'buff-fb-live', category: 'buff', platform: 'Facebook', name: 'Buff Mắt xem Livestream Facebook', price: 15, unit: 'mắt', min: 50, max: 20000, time: '1 - 5 phút', warranty: 'Ổn định', desc: 'Tăng mắt xem trực tiếp ổn định suốt buổi livestream bán hàng.', active: true },
+
+      { id: 'buff-tt-like', category: 'buff', platform: 'TikTok', name: 'Buff Tim video TikTok', price: 22, unit: 'tim', min: 100, max: 200000, time: '3 - 15 phút', warranty: 'Theo Server', desc: 'Tăng tim video TikTok giúp dễ dàng đẩy video lên xu hướng.', active: true, badge: 'Hot' },
+      { id: 'buff-tt-follow', category: 'buff', platform: 'TikTok', name: 'Buff Follow kênh TikTok', price: 55, unit: 'follow', min: 100, max: 100000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng follow TikTok chất lượng, hỗ trợ đủ điều kiện mở TikTok Shop & Live.', active: true, badge: 'Bán chạy' },
+      { id: 'buff-tt-view', category: 'buff', platform: 'TikTok', name: 'Buff View video TikTok', price: 5, unit: 'view', min: 1000, max: 1000000, time: '1 - 10 phút', warranty: 'Không tụt', desc: 'Tăng lượt xem video TikTok siêu rẻ, tốc độ cực nhanh.', active: true },
+      { id: 'buff-tt-live', category: 'buff', platform: 'TikTok', name: 'Buff Mắt xem Live TikTok', price: 18, unit: 'mắt', min: 50, max: 20000, time: '1 - 5 phút', warranty: 'Ổn định', desc: 'Tăng mắt xem phiên Live TikTok giúp tăng đề xuất chốt đơn.', active: true },
+      { id: 'buff-tt-save', category: 'buff', platform: 'TikTok', name: 'Buff Save & Share video TikTok', price: 30, unit: 'lượt', min: 100, max: 50000, time: '5 - 20 phút', warranty: 'Theo Server', desc: 'Tăng lượt lưu và chia sẻ giúp thuật toán TikTok đánh giá cao video.', active: true },
+
+      { id: 'buff-ig-like', category: 'buff', platform: 'Instagram', name: 'Buff Tim bài viết Instagram', price: 30, unit: 'tim', min: 100, max: 100000, time: '3 - 15 phút', warranty: 'Theo Server', desc: 'Tăng lượt tim ảnh, bài đăng Instagram nhanh và đều.', active: true },
+      { id: 'buff-ig-follow', category: 'buff', platform: 'Instagram', name: 'Buff Follow tài khoản Instagram', price: 60, unit: 'follow', min: 100, max: 100000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng người theo dõi Instagram chất lượng, bảo hành tùy Server.', active: true },
+      { id: 'buff-ig-view', category: 'buff', platform: 'Instagram', name: 'Buff View Reels / Story Instagram', price: 10, unit: 'view', min: 500, max: 500000, time: '3 - 15 phút', warranty: 'Ổn định', desc: 'Tăng lượt xem Reels & Story siêu tốc.', active: true },
+
+      { id: 'buff-yt-sub', category: 'buff', platform: 'YouTube', name: 'Buff Subscribe kênh YouTube', price: 320, unit: 'sub', min: 50, max: 50000, time: '1 - 12 giờ', warranty: 'Theo Server', desc: 'Tăng lượt đăng ký kênh YouTube an toàn, hỗ trợ bật kiếm tiền.', active: true },
+      { id: 'buff-yt-view', category: 'buff', platform: 'YouTube', name: 'Buff View video YouTube', price: 45, unit: 'view', min: 500, max: 500000, time: '15 - 60 phút', warranty: 'Theo Server', desc: 'Tăng lượt xem YouTube ổn định, hỗ trợ SEO video.', active: true },
+      { id: 'buff-yt-like', category: 'buff', platform: 'YouTube', name: 'Buff Like video YouTube', price: 40, unit: 'like', min: 100, max: 50000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng lượt thích video YouTube tự nhiên.', active: true },
+      { id: 'buff-yt-4000h', category: 'buff', platform: 'YouTube', name: 'Buff 4000 Giờ xem YouTube (BKT)', price: 280, unit: 'giờ', min: 100, max: 4000, time: '1 - 5 ngày', warranty: 'Bảo hành 30 ngày', desc: 'Chạy đủ giờ xem chuẩn điều kiện bật kiếm tiền YouTube.', active: true, badge: 'VIP' },
+
+      { id: 'buff-tg-mem', category: 'buff', platform: 'Telegram', name: 'Buff Member Nhóm / Kênh Telegram', price: 65, unit: 'member', min: 100, max: 100000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng thành viên Group/Channel Telegram nhanh, ít tụt.', active: true },
+      { id: 'buff-tg-view', category: 'buff', platform: 'Telegram', name: 'Buff View bài viết Telegram', price: 8, unit: 'view', min: 500, max: 500000, time: '1 - 10 phút', warranty: 'Ổn định', desc: 'Tăng lượt xem bài đăng trên kênh Telegram siêu tốc.', active: true },
+
+      { id: 'buff-sp-follow', category: 'buff', platform: 'Shopee', name: 'Buff Follow gian hàng Shopee', price: 75, unit: 'follow', min: 100, max: 50000, time: '10 - 60 phút', warranty: 'Theo Server', desc: 'Tăng lượt theo dõi Shop giúp tăng uy tín với khách hàng.', active: true },
+      { id: 'buff-sp-like', category: 'buff', platform: 'Shopee', name: 'Buff Tim sản phẩm Shopee', price: 50, unit: 'tim', min: 100, max: 50000, time: '10 - 60 phút', warranty: 'Theo Server', desc: 'Tăng lượt yêu thích sản phẩm trên Shopee.', active: true },
+
+      { id: 'buff-x-follow', category: 'buff', platform: 'X', name: 'Buff Follow tài khoản X (Twitter)', price: 90, unit: 'follow', min: 100, max: 50000, time: '10 - 60 phút', warranty: 'Theo Server', desc: 'Tăng người theo dõi tài khoản X chất lượng cao.', active: true },
+      { id: 'buff-x-like', category: 'buff', platform: 'X', name: 'Buff Like & Retweet X (Twitter)', price: 55, unit: 'lượt', min: 100, max: 50000, time: '5 - 30 phút', warranty: 'Theo Server', desc: 'Tăng tương tác Like và Retweet cho bài đăng X.', active: true },
+    ];
+
+    // Global State
+    let state = {
+      users: [],
+      services: [],
+      orders: [],
+      txs: [],
+      notifs: [],
+      currentUser: null,
+      categoryFilter: 'all',
+      platformFilter: 'ALL',
+      authMode: 'login',
+      adminTab: 'overview',
+    };
+
+    // =========================================================================
+    // 2. HELPERS
+    // =========================================================================
+    function formatVND(num) {
+      return new Intl.NumberFormat('vi-VN').format(Math.round(num || 0)) + 'đ';
+    }
+
+    function formatDateTime(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+      return `${hh}:${mm} - ${dd}/${mo}/${dt.getFullYear()}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-blue-600 text-white border-blue-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info',
+        warning: 'fa-triangle-exclamation',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-chat-pop ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        el.style.transition = 'all 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
+      localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(state.services));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+      localStorage.setItem(STORAGE_KEYS.TXS, JSON.stringify(state.txs));
+      localStorage.setItem(STORAGE_KEYS.NOTIFS, JSON.stringify(state.notifs));
+      if (state.currentUser) {
+        localStorage.setItem(STORAGE_KEYS.SESSION, state.currentUser.username);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.SESSION);
+      }
+    }
+
+    function loadState() {
+      try {
+        state.users = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || DEFAULT_USERS;
+        state.services = JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES)) || DEFAULT_SERVICES;
+        state.orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || [];
+        state.txs = JSON.parse(localStorage.getItem(STORAGE_KEYS.TXS)) || [];
+        state.notifs = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTIFS)) || [];
+        const savedUsername = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (savedUsername) {
+          state.currentUser = state.users.find((u) => u.username === savedUsername) || null;
+        }
+      } catch (e) {
+        state.users = DEFAULT_USERS;
+        state.services = DEFAULT_SERVICES;
+      }
+    }
+
+    function isAdminUser(user) {
+      if (!user) return false;
+      return user.role === 'Admin' || user.role === 'Cộng tác viên quản trị';
+    }
+
+    // =========================================================================
+    // 3. UI RENDERING: NAVBAR, SERVICES, CUSTOMER ORDERS
+    // =========================================================================
+    function renderNavbar() {
+      const guestEl = document.getElementById('nav-guest-controls');
+      const userEl = document.getElementById('nav-user-controls');
+      const adminEl = document.getElementById('nav-admin-controls');
+
+      if (!state.currentUser) {
+        guestEl.classList.remove('hidden');
+        guestEl.classList.add('flex');
+        userEl.classList.add('hidden');
+        userEl.classList.remove('flex');
+        adminEl.classList.add('hidden');
+        adminEl.classList.remove('flex');
+        return;
+      }
+
+      // Sync latest user object
+      state.currentUser = state.users.find((u) => u.username === state.currentUser.username) || state.currentUser;
+
+      guestEl.classList.add('hidden');
+      guestEl.classList.remove('flex');
+      userEl.classList.remove('hidden');
+      userEl.classList.add('flex');
+
+      document.getElementById('nav-username').textContent = state.currentUser.username;
+      document.getElementById('nav-tier-badge').textContent = state.currentUser.role;
+      document.getElementById('nav-balance').textContent = formatVND(state.currentUser.balance);
+
+      if (isAdminUser(state.currentUser)) {
+        adminEl.classList.remove('hidden');
+        adminEl.classList.add('flex');
+        renderAdminNotifications();
+      } else {
+        adminEl.classList.add('hidden');
+        adminEl.classList.remove('flex');
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      state.categoryFilter = cat;
+      state.platformFilter = 'ALL';
+      ['all', 'unlock', 'buff'].forEach((c) => {
+        const btn = document.getElementById('cat-btn-' + c);
+        if (c === cat) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-blue-700';
+        }
+      });
+      renderPlatformFilters();
+      renderServices();
+    }
+
+    function setPlatformFilter(platform) {
+      state.platformFilter = platform;
+      renderPlatformFilters();
+      renderServices();
+    }
+
+    function renderPlatformFilters() {
+      const bar = document.getElementById('platform-filter-bar');
+      const activeSvcs = state.services.filter(
+        (s) => s.active !== false && (state.categoryFilter === 'all' || s.category === state.categoryFilter)
+      );
+      const platforms = ['ALL', ...new Set(activeSvcs.map((s) => s.platform))];
+      bar.innerHTML = platforms
+        .map((p) => {
+          const active = state.platformFilter === p;
+          const label = p === 'ALL' ? 'Tất cả nền tảng' : p;
+          const meta = PLATFORM_META[p];
+          return `<button onclick="setPlatformFilter('${p}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+              : 'bg-white text-slate-600 border-blue-200 hover:bg-blue-50 hover:text-blue-700'
+          }">
+            ${meta ? `<i class="${meta.icon} text-[11px]"></i>` : '<i class="fa-solid fa-layer-group text-[11px]"></i>'}
+            ${label}
+          </button>`;
+        })
+        .join('');
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      const q = (document.getElementById('service-search')?.value || '').trim().toLowerCase();
+
+      const filtered = state.services.filter((s) => {
+        if (s.active === false) return false;
+        if (state.categoryFilter !== 'all' && s.category !== state.categoryFilter) return false;
+        if (state.platformFilter !== 'ALL' && s.platform !== state.platformFilter) return false;
+        if (q && !(s.name.toLowerCase().includes(q) || s.platform.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-[#F8FBFF] rounded-3xl border border-blue-100">
+          <i class="fa-solid fa-magnifying-glass text-3xl text-blue-300 mb-3"></i>
+          <p class="text-slate-600 font-semibold">Không tìm thấy dịch vụ phù hợp.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const meta = PLATFORM_META[s.platform] || { icon: 'fa-solid fa-globe', color: 'bg-blue-600 text-white' };
+          const isBuff = s.category === 'buff';
+          return `
+            <div class="service-card bg-white rounded-3xl p-5 border border-blue-100 shadow-soft-blue flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl ${meta.color} flex items-center justify-center text-lg shadow-sm flex-shrink-0">
+                      <i class="${meta.icon}"></i>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">${s.platform}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isBuff ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                          ${isBuff ? 'Buff MXH' : 'Mở khóa'}
+                        </span>
+                      </div>
+                      <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base leading-snug mt-0.5">${escapeHtml(s.name)}</h3>
+                    </div>
+                  </div>
+                  ${s.badge ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-700 text-[10px] font-extrabold flex-shrink-0">${s.badge}</span>` : ''}
+                </div>
+
+                <p class="text-xs text-slate-500 leading-relaxed mb-4">${escapeHtml(s.desc)}</p>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px] mb-4">
+                  <div class="px-2.5 py-1.5 rounded-xl bg-[#F8FBFF] border border-blue-50 text-slate-600">
+                    <i class="fa-regular fa-clock text-blue-500 mr-1"></i>${escapeHtml(s.time)}
+                  </div>
+                  <div class="px-2.5 py-1.5 rounded-xl bg-[#F8FBFF] border border-blue-50 text-slate-600">
+                    <i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i>BH: ${escapeHtml(s.warranty)}
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3.5 border-t border-blue-50 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-semibold text-slate-400 uppercase">${isBuff ? 'Đơn giá từ' : 'Trọn gói'}</div>
+                  <div class="font-display font-extrabold text-lg text-blue-700">
+                    ${formatVND(s.price)}${isBuff ? `<span class="text-xs font-semibold text-slate-400">/${s.unit}</span>` : ''}
+                  </div>
+                </div>
+                <button onclick="openOrderModal('${s.id}')" class="btn-cta px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm">
+                  Đặt ngay <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Chờ xử lý': 'bg-amber-100 text-amber-700 border-amber-200',
+        'Đang chạy': 'bg-blue-100 text-blue-700 border-blue-200',
+        'Hoàn thành': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        'Đã hủy': 'bg-rose-100 text-rose-700 border-rose-200',
+      };
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+    }
+
+    function renderCustomerOrders() {
+      const container = document.getElementById('customer-orders-container');
+      if (!state.currentUser) {
+        container.innerHTML = `<div class="text-center py-8">
+          <i class="fa-solid fa-box-open text-3xl text-blue-300 mb-2"></i>
+          <p class="text-sm text-slate-600 font-semibold mb-3">Vui lòng đăng nhập để xem lịch sử đơn hàng và theo dõi tiến độ.</p>
+          <button onclick="openAuthModal('login')" class="btn-cta px-5 py-2.5 rounded-xl text-white text-xs font-bold">Đăng nhập ngay</button>
+        </div>`;
+        return;
+      }
+
+      const myOrders = state.orders.filter((o) => o.username === state.currentUser.username);
+      if (!myOrders.length) {
+        container.innerHTML = `<div class="text-center py-8">
+          <i class="fa-solid fa-cart-plus text-3xl text-blue-300 mb-2"></i>
+          <p class="text-sm text-slate-600 font-semibold">Bạn chưa có đơn hàng nào. Hãy chọn dịch vụ bên trên để trải nghiệm ngay!</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-blue-100 text-[11px] uppercase text-slate-400">
+              <th class="py-3 px-3">Mã đơn</th>
+              <th class="py-3 px-3">Dịch vụ</th>
+              <th class="py-3 px-3">Chi tiết / Tiến độ</th>
+              <th class="py-3 px-3">Thanh toán</th>
+              <th class="py-3 px-3">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-blue-50 text-xs sm:text-sm">
+            ${myOrders
+              .map((o) => {
+                const pct = o.category === 'buff' && o.quantity > 0 ? Math.min(100, Math.round(((o.completedQty || 0) / o.quantity) * 100)) : 0;
+                return `<tr class="hover:bg-[#F8FBFF] transition">
+                  <td class="py-3.5 px-3 font-extrabold text-blue-700 whitespace-nowrap">${o.id}<div class="text-[10px] font-normal text-slate-400">${o.createdAt}</div></td>
+                  <td class="py-3.5 px-3">
+                    <div class="font-bold text-slate-800">${escapeHtml(o.serviceName)}</div>
+                    <div class="text-[11px] text-slate-500 truncate max-w-[220px]">${escapeHtml(o.target)}</div>
+                  </td>
+                  <td class="py-3.5 px-3">
+                    ${
+                      o.category === 'buff'
+                        ? `<div class="text-xs font-semibold text-slate-700 mb-1">${(o.completedQty || 0).toLocaleString('vi-VN')} / ${o.quantity.toLocaleString('vi-VN')} (${pct}%) • ${escapeHtml(o.optionLabel)}</div>
+                           <div class="w-40 h-2 rounded-full bg-blue-100 overflow-hidden"><div class="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full transition-all" style="width:${pct}%"></div></div>`
+                        : `<div class="text-xs text-slate-600 font-semibold">${escapeHtml(o.optionLabel)}</div><div class="text-[11px] text-slate-400">LH: ${escapeHtml(o.contact || '-')}</div>`
+                    }
+                  </td>
+                  <td class="py-3.5 px-3 font-extrabold text-slate-800 whitespace-nowrap">${formatVND(o.total)}</td>
+                  <td class="py-3.5 px-3 whitespace-nowrap">${getStatusBadge(o.status)}</td>
+                </tr>`;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 4. AUTHENTICATION (STRICTLY NO ADMIN EXPOSURE)
+    // =========================================================================
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function switchAuthTab(mode) {
+      state.authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-modal-title').textContent = isReg ? 'Đăng ký tài khoản mới' : 'Đăng nhập tài khoản';
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Tạo tài khoản ngay' : 'Đăng nhập ngay';
+      document.getElementById('auth-fullname-wrap').classList.toggle('hidden', !isReg);
+
+      document.getElementById('auth-tab-login').className = !isReg
+        ? 'py-2 rounded-xl text-sm font-bold bg-white text-blue-700 shadow-sm transition'
+        : 'py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-blue-700 transition';
+      document.getElementById('auth-tab-register').className = isReg
+        ? 'py-2 rounded-xl text-sm font-bold bg-white text-blue-700 shadow-sm transition'
+        : 'py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-blue-700 transition';
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value.trim();
+      const fullname = document.getElementById('auth-fullname').value.trim();
+
+      if (state.authMode === 'login') {
+        const user = state.users.find((u) => u.username === username && u.password === password);
+        if (!user) {
+          showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
+          return;
+        }
+        state.currentUser = user;
+        saveState();
+        closeAuthModal();
+        renderNavbar();
+        renderCustomerOrders();
+        showToast(`Chào mừng ${user.fullname || user.username} quay trở lại!`, 'success');
+      } else {
+        if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+          showToast('Tên đăng nhập đã tồn tại!', 'error');
+          return;
+        }
+        const newUser = {
+          username,
+          password,
+          fullname: fullname || username,
+          role: 'Thành viên',
+          balance: 0,
+          permissions: { approveOrders: false, addBalance: false, manageServices: false, assignRoles: false },
+          createdAt: formatDateTime(new Date()),
+        };
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        saveState();
+        closeAuthModal();
+        renderNavbar();
+        renderCustomerOrders();
+        showToast('Đăng ký tài khoản thành công!', 'success');
+      }
+      e.target.reset();
+    }
+
+    function quickDemoCustomer() {
+      const user = state.users.find((u) => u.username === 'khach1');
+      if (user) {
+        state.currentUser = user;
+        saveState();
+        closeAuthModal();
+        renderNavbar();
+        renderCustomerOrders();
+        showToast('Đã đăng nhập tài khoản khách dùng thử (khach1)!', 'success');
+      }
+    }
+
+    function logout() {
+      state.currentUser = null;
+      saveState();
+      renderNavbar();
+      renderCustomerOrders();
+      showToast('Đã đăng xuất tài khoản.', 'info');
+    }
+
+    // =========================================================================
+    // 5. ORDER MODAL, CALCULATION, SUBMISSION & CONFETTI
+    // =========================================================================
+    let activeOrderService = null;
+
+    function openOrderModal(serviceId) {
+      const svc = state.services.find((s) => s.id === serviceId);
+      if (!svc) return;
+      if (!state.currentUser) {
+        showToast('Vui lòng đăng nhập để đặt dịch vụ!', 'warning');
+        openAuthModal('login');
+        return;
+      }
+
+      activeOrderService = svc;
+      document.getElementById('order-service-id').value = svc.id;
+      document.getElementById('order-modal-badge').textContent = `${svc.platform} • ${svc.category === 'buff' ? 'Buff Tương Tác' : 'Mở Khóa MXH'}`;
+      document.getElementById('order-modal-title').textContent = svc.name;
+      document.getElementById('order-target').value = '';
+      document.getElementById('order-note').value = '';
+
+      const isBuff = svc.category === 'buff';
+      document.getElementById('order-unlock-fields').classList.toggle('hidden', isBuff);
+      document.getElementById('order-buff-fields').classList.toggle('hidden', !isBuff);
+      document.getElementById('order-target-label').textContent = isBuff
+        ? `Link bài viết / Kênh ${svc.platform} cần tăng *`
+        : `Link / UID tài khoản ${svc.platform} cần mở khóa *`;
+
+      if (isBuff) {
+        const qtyInput = document.getElementById('order-qty');
+        qtyInput.min = svc.min || 100;
+        qtyInput.max = svc.max || 100000;
+        qtyInput.value = Math.max(svc.min || 100, 1000);
+        document.getElementById('order-minmax-hint').textContent = `Min ${(svc.min || 100).toLocaleString('vi-VN')} — Max ${(svc.max || 100000).toLocaleString('vi-VN')}`;
+        document.querySelector('input[name="buffServer"][value="1"]').checked = true;
+      } else {
+        document.querySelector('input[name="unlockSpeed"][value="standard"]').checked = true;
+      }
+
+      recalcOrderTotal();
+      document.getElementById('order-modal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('order-modal').classList.add('hidden');
+    }
+
+    function addBuffQty(amount) {
+      const input = document.getElementById('order-qty');
+      const cur = parseInt(input.value, 10) || 0;
+      const max = parseInt(input.max, 10) || 1000000;
+      input.value = Math.min(max, cur + amount);
+      recalcOrderTotal();
+    }
+
+    function recalcOrderTotal() {
+      if (!activeOrderService || !state.currentUser) return { subtotal: 0, discount: 0, total: 0 };
+      const isBuff = activeOrderService.category === 'buff';
+      let subtotal = 0;
+
+      if (isBuff) {
+        const qty = Math.max(0, parseInt(document.getElementById('order-qty').value, 10) || 0);
+        const mult = parseFloat(document.querySelector('input[name="buffServer"]:checked')?.value || '1');
+        subtotal = Math.round(activeOrderService.price * qty * mult);
+      } else {
+        const speed = document.querySelector('input[name="unlockSpeed"]:checked')?.value || 'standard';
+        subtotal = Math.round(activeOrderService.price * (speed === 'express' ? 1.2 : 1));
+      }
+
+      const discountPct = TIER_DISCOUNTS[state.currentUser.role] || 0;
+      const discount = Math.round((subtotal * discountPct) / 100);
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('order-subtotal').textContent = formatVND(subtotal);
+      document.getElementById('order-discount-label').textContent = `${discountPct}%`;
+      document.getElementById('order-discount-val').textContent = `-${formatVND(discount)}`;
+      document.getElementById('order-total').textContent = formatVND(total);
+
+      return { subtotal, discount, total, discountPct };
+    }
+
+    function handleOrderSubmit(e) {
+      e.preventDefault();
+      if (!activeOrderService || !state.currentUser) return;
+
+      const target = document.getElementById('order-target').value.trim();
+      const note = document.getElementById('order-note').value.trim();
+      const isBuff = activeOrderService.category === 'buff';
+      const { total } = recalcOrderTotal();
+
+      if (isBuff) {
+        const qty = parseInt(document.getElementById('order-qty').value, 10) || 0;
+        if (qty < (activeOrderService.min || 1)) {
+          showToast(`Số lượng tối thiểu là ${activeOrderService.min}!`, 'error');
+          return;
+        }
+      }
+
+      const userRef = state.users.find((u) => u.username === state.currentUser.username);
+      if (userRef.balance < total) {
+        showToast('Số dư tài khoản không đủ! Vui lòng nạp thêm tiền qua VietQR.', 'error');
+        openTopupModal();
+        return;
+      }
+
+      // Deduct balance
+      userRef.balance -= total;
+      state.currentUser = userRef;
+
+      const orderId = 'ANG-' + Math.floor(100000 + Math.random() * 900000);
+      const nowStr = formatDateTime(new Date());
+
+      let optionLabel = 'Tiêu chuẩn';
+      let quantity = 1;
+      let contact = '';
+
+      if (isBuff) {
+        quantity = parseInt(document.getElementById('order-qty').value, 10) || 100;
+        const mult = document.querySelector('input[name="buffServer"]:checked')?.value || '1';
+        optionLabel = mult === '1.7' ? 'Server 3 VIP (x1.7)' : mult === '1.35' ? 'Server 2 Nhanh (x1.35)' : 'Server 1 Tiêu chuẩn (x1.0)';
+      } else {
+        const speed = document.querySelector('input[name="unlockSpeed"]:checked')?.value || 'standard';
+        optionLabel = speed === 'express' ? 'Hỏa tốc (+20%)' : 'Tiêu chuẩn';
+        contact = document.getElementById('order-contact').value.trim();
+      }
+
+      const newOrder = {
+        id: orderId,
+        username: userRef.username,
+        serviceId: activeOrderService.id,
+        serviceName: activeOrderService.name,
+        platform: activeOrderService.platform,
+        category: activeOrderService.category,
+        target,
+        contact,
+        note,
+        quantity,
+        completedQty: 0,
+        optionLabel,
+        total,
+        status: 'Chờ xử lý',
+        createdAt: nowStr,
+      };
+
+      state.orders.unshift(newOrder);
+      state.txs.unshift({
+        id: 'TX-' + Date.now(),
+        username: userRef.username,
+        amount: -total,
+        reason: `Thanh toán đơn ${orderId} (${activeOrderService.name})`,
+        createdAt: nowStr,
+      });
+
+      // Push real-time notification for Admin
+      state.notifs.unshift({
+        id: 'NT-' + Date.now(),
+        orderId,
+        text: `Khách ${userRef.username} vừa đặt ${activeOrderService.name} (${formatVND(total)})`,
+        createdAt: nowStr,
+        read: false,
+      });
+
+      saveState();
+      closeOrderModal();
+      renderNavbar();
+      renderCustomerOrders();
+      launchConfetti();
+      openReceiptModal(newOrder);
+
+      // If Admin is currently logged in, trigger live banner
+      if (isAdminUser(state.currentUser)) {
+        showAdminLiveBanner(`Đơn ${orderId}: ${userRef.username} đặt ${activeOrderService.name} (${formatVND(total)})`);
+      }
+    }
+
+    function openReceiptModal(order) {
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-500">Mã đơn hàng:</span><strong class="text-blue-700">${order.id}</strong></div>
+        <div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-500">Dịch vụ:</span><strong class="text-slate-800 text-right max-w-[220px]">${escapeHtml(order.serviceName)}</strong></div>
+        <div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-500">Gói / Server:</span><strong class="text-slate-800">${escapeHtml(order.optionLabel)}</strong></div>
+        ${order.category === 'buff' ? `<div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-500">Số lượng:</span><strong class="text-slate-800">${order.quantity.toLocaleString('vi-VN')}</strong></div>` : ''}
+        <div class="flex justify-between py-1.5 border-b border-blue-50"><span class="text-slate-500">Tổng thanh toán:</span><strong class="text-emerald-600 text-base">${formatVND(order.total)}</strong></div>
+        <div class="flex justify-between py-1.5"><span class="text-slate-500">Thời gian:</span><span class="text-slate-700">${order.createdAt}</span></div>
+      `;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    // Confetti Effect
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.classList.remove('hidden');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#2563EB', '#0EA5E9', '#38BDF8', '#10B981', '#F59E0B', '#6366F1'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10,
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.5);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(draw);
+        } else {
+          canvas.classList.add('hidden');
+        }
+      }
+      draw();
+    }
+
+    // =========================================================================
+    // 6. TOP-UP VIETQR MODAL
+    // =========================================================================
+    function openTopupModal() {
+      const memo = state.currentUser ? `ANGELO ${state.currentUser.username.toUpperCase()}` : 'ANGELO NAPTIEN';
+      document.getElementById('topup-memo').textContent = memo;
+      document.getElementById('vietqr-img').src = `https://img.vietqr.io/image/MB-999988886666-compact2.png?amount=500000&addInfo=${encodeURIComponent(memo)}`;
+      document.getElementById('topup-modal').classList.remove('hidden');
+    }
+
+    function closeTopupModal() {
+      document.getElementById('topup-modal').classList.add('hidden');
+    }
+
+    function copyTopupMemo() {
+      const text = document.getElementById('topup-memo').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Đã sao chép nội dung chuyển khoản: ' + text, 'success');
+    }
+
+    // =========================================================================
+    // 7. ADMIN NOTIFICATIONS & DASHBOARD
+    // =========================================================================
+    function renderAdminNotifications() {
+      if (!isAdminUser(state.currentUser)) return;
+      const unread = state.notifs.filter((n) => !n.read).length;
+      const badge = document.getElementById('admin-notif-badge');
+      const bellIcon = document.getElementById('admin-bell-icon');
+
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : unread;
+        badge.classList.remove('hidden');
+        bellIcon.classList.add('animate-bell-ring');
+      } else {
+        badge.classList.add('hidden');
+        bellIcon.classList.remove('animate-bell-ring');
+      }
+
+      const list = document.getElementById('admin-notif-list');
+      if (!state.notifs.length) {
+        list.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">Chưa có thông báo đơn hàng mới.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.notifs
+        .slice(0, 15)
+        .map(
+          (n) => `<div onclick="openAdminModal('orders')" class="cursor-pointer px-4 py-3 hover:bg-blue-50/70 transition ${n.read ? 'bg-white' : 'bg-blue-50/50'}">
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(n.text)}</div>
+            <div class="text-[10px] text-slate-400 mt-1">${n.createdAt}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function toggleAdminNotifDropdown() {
+      document.getElementById('admin-notif-dropdown').classList.toggle('hidden');
+    }
+
+    function markAllNotifsRead() {
+      state.notifs.forEach((n) => (n.read = true));
+      saveState();
+      renderAdminNotifications();
+    }
+
+    function showAdminLiveBanner(text) {
+      document.getElementById('admin-live-banner-text').textContent = text;
+      document.getElementById('admin-live-banner').classList.remove('hidden');
+      setTimeout(hideAdminLiveBanner, 7000);
+    }
+
+    function hideAdminLiveBanner() {
+      document.getElementById('admin-live-banner').classList.add('hidden');
+    }
+
+    function openAdminModal(tab = 'overview') {
+      if (!isAdminUser(state.currentUser)) return;
+      document.getElementById('admin-notif-dropdown').classList.add('hidden');
+      document.getElementById('admin-modal').classList.remove('hidden');
+      switchAdminTab(tab);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').classList.add('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ['overview', 'orders', 'users', 'services'].forEach((t) => {
+        const btn = document.getElementById('admin-tab-' + t);
+        btn.className =
+          t === tab
+            ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-blue-600 text-white'
+            : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-blue-100';
+      });
+      renderAdminTabContent();
+    }
+
+    function renderAdminTabContent() {
+      const wrap = document.getElementById('admin-tab-content');
+      if (state.adminTab === 'overview') {
+        const totalRevenue = state.orders.filter((o) => o.status !== 'Đã hủy').reduce((s, o) => s + o.total, 0);
+        const pendingCount = state.orders.filter((o) => o.status === 'Chờ xử lý').length;
+        wrap.innerHTML = `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-100">
+              <div class="text-xs font-bold text-blue-600">Tổng doanh thu</div>
+              <div class="font-display font-extrabold text-2xl text-slate-900 mt-1">${formatVND(totalRevenue)}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100">
+              <div class="text-xs font-bold text-sky-600">Tổng đơn hàng</div>
+              <div class="font-display font-extrabold text-2xl text-slate-900 mt-1">${state.orders.length}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-100">
+              <div class="text-xs font-bold text-amber-600">Đơn chờ xử lý</div>
+              <div class="font-display font-extrabold text-2xl text-slate-900 mt-1">${pendingCount}</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <div class="text-xs font-bold text-emerald-600">Tổng thành viên</div>
+              <div class="font-display font-extrabold text-2xl text-slate-900 mt-1">${state.users.length}</div>
+            </div>
+          </div>
+          <h4 class="font-bold text-sm text-slate-800 mb-3">Biến động số dư gần đây</h4>
+          <div class="space-y-2">
+            ${
+              state.txs.length
+                ? state.txs
+                    .slice(0, 8)
+                    .map(
+                      (t) => `<div class="p-3 rounded-xl bg-[#F8FBFF] border border-blue-100 flex items-center justify-between text-xs">
+                        <div><strong class="text-blue-700">${escapeHtml(t.username)}</strong> — ${escapeHtml(t.reason)}<div class="text-[10px] text-slate-400">${t.createdAt}</div></div>
+                        <span class="font-extrabold ${t.amount >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${t.amount >= 0 ? '+' : ''}${formatVND(t.amount)}</span>
+                      </div>`
+                    )
+                    .join('')
+                : '<p class="text-xs text-slate-400">Chưa có giao dịch nào.</p>'
+            }
+          </div>
+        `;
+      } else if (state.adminTab === 'orders') {
+        wrap.innerHTML = !state.orders.length
+          ? '<p class="text-center text-sm text-slate-400 py-10">Chưa có đơn hàng nào.</p>'
+          : `<div class="space-y-3">
+              ${state.orders
+                .map(
+                  (o) => `<div class="p-4 rounded-2xl bg-[#F8FBFF] border border-blue-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1 text-xs">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <strong class="text-blue-700 text-sm">${o.id}</strong>
+                        ${getStatusBadge(o.status)}
+                        <span class="text-slate-400">${o.createdAt}</span>
+                      </div>
+                      <div class="font-bold text-slate-800">${escapeHtml(o.serviceName)} (${formatVND(o.total)})</div>
+                      <div class="text-slate-600">Khách: <strong>${escapeHtml(o.username)}</strong> • Link/UID: <span class="text-blue-700 break-all">${escapeHtml(o.target)}</span></div>
+                      <div class="text-slate-500">Gói: ${escapeHtml(o.optionLabel)} ${o.contact ? `• LH: ${escapeHtml(o.contact)}` : ''} ${o.note ? `• Ghi chú: ${escapeHtml(o.note)}` : ''}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${
+                        o.category === 'buff'
+                          ? `<div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-blue-200">
+                              <span class="text-[11px] font-bold text-slate-500">Đã chạy:</span>
+                              <input type="number" min="0" max="${o.quantity}" value="${o.completedQty || 0}" onchange="adminUpdateBuffProgress('${o.id}', this.value)" class="w-20 text-xs font-bold text-blue-700 focus:outline-none" />
+                              <span class="text-[11px] text-slate-400">/ ${o.quantity}</span>
+                            </div>`
+                          : ''
+                      }
+                      <select onchange="adminChangeOrderStatus('${o.id}', this.value)" class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs font-bold text-slate-700">
+                        ${['Chờ xử lý', 'Đang chạy', 'Hoàn thành', 'Đã hủy']
+                          .map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`)
+                          .join('')}
+                      </select>
+                    </div>
+                  </div>`
+                )
+                .join('')}
+            </div>`;
+      } else if (state.adminTab === 'users') {
+        wrap.innerHTML = `<div class="space-y-4">
+          ${state.users
+            .map(
+              (u) => `<div class="p-4 rounded-2xl bg-[#F8FBFF] border border-blue-100 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm">${escapeHtml(u.username)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(u.fullname || '')})</span></div>
+                    <div class="text-xs font-extrabold text-blue-700">Số dư: ${formatVND(u.balance)}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="adminChangeUserRole('${u.username}', this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-bold">
+                      ${['Thành viên', 'CTV', 'Đại lý', 'VIP', 'Cộng tác viên quản trị', 'Admin']
+                        .map((r) => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`)
+                        .join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2">
+                  <input id="bal-amt-${u.username}" type="number" placeholder="Số tiền (VD: 500000 hoặc -100000)" class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs" />
+                  <input id="bal-reason-${u.username}" type="text" placeholder="Lý do cộng/trừ tiền..." class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs" />
+                  <button onclick="adminAdjustBalance('${u.username}')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Cập nhật số dư</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 pt-1">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${u.permissions?.approveOrders ? 'checked' : ''} onchange="adminTogglePerm('${u.username}','approveOrders',this.checked)" /> Duyệt đơn</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${u.permissions?.addBalance ? 'checked' : ''} onchange="adminTogglePerm('${u.username}','addBalance',this.checked)" /> Cộng tiền</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${u.permissions?.manageServices ? 'checked' : ''} onchange="adminTogglePerm('${u.username}','manageServices',this.checked)" /> Quản lý dịch vụ</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${u.permissions?.assignRoles ? 'checked' : ''} onchange="adminTogglePerm('${u.username}','assignRoles',this.checked)" /> Phân quyền</label>
+                </div>
+              </div>`
+            )
+            .join('')}
+        </div>`;
+      } else if (state.adminTab === 'services') {
+        wrap.innerHTML = `
+          <form onsubmit="adminAddService(event)" class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 mb-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            <select id="new-svc-cat" class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs font-bold">
+              <option value="unlock">Mở khóa MXH</option>
+              <option value="buff">Buff tương tác</option>
+            </select>
+            <select id="new-svc-platform" class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs font-bold">
+              ${Object.keys(PLATFORM_META).map((p) => `<option value="${p}">${p}</option>`).join('')}
+            </select>
+            <input id="new-svc-name" required type="text" placeholder="Tên dịch vụ mới..." class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs" />
+            <input id="new-svc-price" required type="number" placeholder="Giá (VNĐ)" class="px-3 py-2 rounded-xl bg-white border border-blue-200 text-xs" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">+ Thêm dịch vụ</button>
+          </form>
+          <div class="space-y-2">
+            ${state.services
+              .map(
+                (s) => `<div class="p-3 rounded-xl bg-[#F8FBFF] border border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong class="text-slate-800">${escapeHtml(s.name)}</strong>
+                    <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">${s.platform}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="number" value="${s.price}" onchange="adminUpdateServicePrice('${s.id}', this.value)" class="w-24 px-2 py-1 rounded-lg bg-white border border-blue-200 font-bold text-blue-700" />
+                    <button onclick="adminToggleService('${s.id}')" class="px-2.5 py-1 rounded-lg font-bold ${s.active !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                      ${s.active !== false ? 'Đang hiện' : 'Đang ẩn'}
+                    </button>
+                    <button onclick="adminDeleteService('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200">Xóa</button>
+                  </div>
+                </div>`
+              )
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    function adminChangeOrderStatus(orderId, newStatus) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      const oldStatus = order.status;
+      order.status = newStatus;
+
+      if (newStatus === 'Hoàn thành' && order.category === 'buff') {
+        order.completedQty = order.quantity;
+      }
+
+      // Auto refund 100% if cancelled
+      if (newStatus === 'Đã hủy' && oldStatus !== 'Đã hủy') {
+        const user = state.users.find((u) => u.username === order.username);
+        if (user) {
+          user.balance += order.total;
+          state.txs.unshift({
+            id: 'TX-' + Date.now(),
+            username: user.username,
+            amount: order.total,
+            reason: `Hoàn tiền 100% đơn hủy ${order.id}`,
+            createdAt: formatDateTime(new Date()),
+          });
+          showToast(`Đã hủy đơn ${order.id} và hoàn ${formatVND(order.total)} cho ${user.username}`, 'success');
+        }
+      } else {
+        showToast(`Đã cập nhật đơn ${order.id} sang "${newStatus}"`, 'success');
+      }
+
+      saveState();
+      renderNavbar();
+      renderCustomerOrders();
+      renderAdminTabContent();
+    }
+
+    function adminUpdateBuffProgress(orderId, qtyVal) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.completedQty = Math.max(0, Math.min(order.quantity, parseInt(qtyVal, 10) || 0));
+      if (order.completedQty >= order.quantity) order.status = 'Hoàn thành';
+      saveState();
+      renderCustomerOrders();
+      showToast(`Đã cập nhật tiến độ đơn ${order.id}`, 'info');
+    }
+
+    function adminAdjustBalance(username) {
+      const amt = parseInt(document.getElementById('bal-amt-' + username).value, 10);
+      const reason = document.getElementById('bal-reason-' + username).value.trim() || 'Admin điều chỉnh số dư';
+      if (!amt || isNaN(amt)) {
+        showToast('Vui lòng nhập số tiền hợp lệ!', 'error');
+        return;
+      }
+      const user = state.users.find((u) => u.username === username);
+      if (!user) return;
+      user.balance = Math.max(0, user.balance + amt);
+      state.txs.unshift({
+        id: 'TX-' + Date.now(),
+        username,
+        amount: amt,
+        reason,
+        createdAt: formatDateTime(new Date()),
+      });
+      saveState();
+      renderNavbar();
+      renderAdminTabContent();
+      showToast(`Đã ${amt >= 0 ? 'cộng' : 'trừ'} ${formatVND(Math.abs(amt))} cho ${username}`, 'success');
+    }
+
+    function adminChangeUserRole(username, role) {
+      const user = state.users.find((u) => u.username === username);
+      if (!user) return;
+      user.role = role;
+      saveState();
+      renderNavbar();
+      showToast(`Đã đổi cấp bậc của ${username} thành ${role}`, 'success');
+    }
+
+    function adminTogglePerm(username, key, val) {
+      const user = state.users.find((u) => u.username === username);
+      if (!user) return;
+      user.permissions = user.permissions || {};
+      user.permissions[key] = val;
+      saveState();
+      showToast(`Đã cập nhật quyền cho ${username}`, 'info');
+    }
+
+    function adminAddService(e) {
+      e.preventDefault();
+      const cat = document.getElementById('new-svc-cat').value;
+      const platform = document.getElementById('new-svc-platform').value;
+      const name = document.getElementById('new-svc-name').value.trim();
+      const price = parseInt(document.getElementById('new-svc-price').value, 10) || 10000;
+      state.services.unshift({
+        id: 'svc-' + Date.now(),
+        category: cat,
+        platform,
+        name,
+        price,
+        unit: cat === 'buff' ? 'lượt' : undefined,
+        min: cat === 'buff' ? 100 : undefined,
+        max: cat === 'buff' ? 100000 : undefined,
+        time: cat === 'buff' ? '5 - 30 phút' : '6 - 24 giờ',
+        warranty: '30 ngày',
+        desc: 'Dịch vụ chất lượng cao từ hệ thống Angelo Media.',
+        active: true,
+      });
+      saveState();
+      renderPlatformFilters();
+      renderServices();
+      renderAdminTabContent();
+      showToast('Đã thêm dịch vụ mới!', 'success');
+    }
+
+    function adminUpdateServicePrice(id, val) {
+      const svc = state.services.find((s) => s.id === id);
+      if (!svc) return;
+      svc.price = Math.max(1, parseInt(val, 10) || svc.price);
+      saveState();
+      renderServices();
+      showToast('Đã cập nhật giá dịch vụ!', 'success');
+    }
+
+    function adminToggleService(id) {
+      const svc = state.services.find((s) => s.id === id);
+      if (!svc) return;
+      svc.active = svc.active === false ? true : false;
+      saveState();
+      renderServices();
+      renderAdminTabContent();
+    }
+
+    function adminDeleteService(id) {
+      state.services = state.services.filter((s) => s.id !== id);
+      saveState();
+      renderServices();
+      renderAdminTabContent();
+      showToast('Đã xóa dịch vụ!', 'info');
+    }
+
+    // =========================================================================
+    // 8. AI CHATBOX: NHÂN SỰ 24/7 (GEMINI API + SMART FALLBACK)
+    // =========================================================================
+    let aiChatOpen = false;
+    let aiChatSending = false;
+    let aiChatHistory = [];
+
+    function getDefaultWelcomeMessage() {
+      return {
+        role: 'model',
+        text: 'Xin chào! Mình là **Nhân Sự 24/7** – Trợ lý AI chuyên tư vấn dịch vụ tại **Angelo Media**.\n\nMình có thể hỗ trợ bạn:\n• Tư vấn **Mở khóa mạng xã hội** (Facebook 956/282/2FA/Hack, TikTok, Instagram, YouTube, Zalo, X)\n• Báo giá **Buff tương tác** (Like, Follow, View, Comment, Mắt Live) theo số lượng & Server\n• Hướng dẫn **nạp tiền VietQR**, chính sách **chiết khấu VIP** và **bảo hành hoàn tiền 100%**\n\nBạn đang cần hỗ trợ dịch vụ nào ạ?',
+        time: formatDateTime(new Date()).split(' - ')[0],
+      };
+    }
+
+    function loadAiChatHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CHAT));
+        aiChatHistory = Array.isArray(saved) && saved.length ? saved : [getDefaultWelcomeMessage()];
+      } catch (e) {
+        aiChatHistory = [getDefaultWelcomeMessage()];
+      }
+    }
+
+    function saveAiChatHistory() {
+      localStorage.setItem(STORAGE_KEYS.CHAT, JSON.stringify(aiChatHistory.slice(-30)));
+    }
+
+    function toggleAiChat(forceOpen) {
+      aiChatOpen = typeof forceOpen === 'boolean' ? forceOpen : !aiChatOpen;
+      const win = document.getElementById('ai-chat-window');
+      const tooltip = document.getElementById('ai-chat-tooltip');
+      const icon = document.getElementById('ai-fab-icon');
+
+      if (aiChatOpen) {
+        win.classList.remove('hidden');
+        win.classList.add('flex');
+        if (tooltip) tooltip.classList.add('sm:hidden');
+        icon.className = 'fa-solid fa-xmark text-2xl transition-transform duration-300';
+        renderAiChatMessages();
+        setTimeout(() => document.getElementById('ai-chat-input')?.focus(), 100);
+      } else {
+        win.classList.add('hidden');
+        win.classList.remove('flex');
+        if (tooltip) tooltip.classList.remove('sm:hidden');
+        icon.className = 'fa-solid fa-comments text-2xl transition-transform duration-300 group-hover:scale-110';
+      }
+    }
+
+    function clearAiChatHistory() {
+      aiChatHistory = [getDefaultWelcomeMessage()];
+      saveAiChatHistory();
+      renderAiChatMessages();
+      showToast('Đã làm mới cuộc trò chuyện với Nhân Sự 24/7.', 'info');
+    }
+
+    function formatAiMessageHtml(rawText) {
+      const orderIds = [];
+      let cleaned = String(rawText || '').replace(/\[ORDER:([a-zA-Z0-9_-]+)\]/g, (_, id) => {
+        if (!orderIds.includes(id)) orderIds.push(id);
+        return '';
+      });
+
+      let html = escapeHtml(cleaned.trim())
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+        .replace(/\n/g, '<br/>');
+
+      if (orderIds.length) {
+        const buttons = orderIds
+          .map((id) => {
+            const svc = state.services.find((s) => s.id === id && s.active !== false);
+            if (!svc) return '';
+            return `<button type="button" onclick="openOrderModal('${svc.id}')" class="mt-2 mr-1.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-sm transition">
+              <i class="fa-solid fa-cart-plus"></i> Đặt ngay: ${escapeHtml(svc.name)}
+            </button>`;
+          })
+          .filter(Boolean)
+          .join('');
+        if (buttons) html += `<div class="mt-1.5 flex flex-wrap">${buttons}</div>`;
+      }
+      return html;
+    }
+
+    function renderAiChatMessages() {
+      const box = document.getElementById('ai-chat-messages');
+      if (!box) return;
+
+      let html = aiChatHistory
+        .map((m) => {
+          if (m.role === 'user') {
+            return `<div class="flex justify-end">
+              <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-r from-blue-600 to-sky-500 text-white text-xs sm:text-sm shadow-sm">
+                <div>${escapeHtml(m.text)}</div>
+                <div class="text-[10px] text-blue-100 text-right mt-1">${m.time || ''}</div>
+              </div>
+            </div>`;
+          }
+          return `<div class="flex items-start gap-2">
+            <div class="w-7 h-7 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-headset text-xs"></i>
+            </div>
+            <div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl rounded-tl-md bg-white border border-blue-100 text-slate-700 text-xs sm:text-sm shadow-sm leading-relaxed">
+              <div class="text-[10px] font-extrabold text-blue-600 mb-1">Nhân Sự 24/7</div>
+              <div>${formatAiMessageHtml(m.text)}</div>
+              <div class="text-[10px] text-slate-400 mt-1">${m.time || ''}</div>
+            </div>
+          </div>`;
+        })
+        .join('');
+
+      if (aiChatSending) {
+        html += `<div class="flex items-start gap-2">
+          <div class="w-7 h-7 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-headset text-xs"></i>
+          </div>
+          <div class="px-4 py-3 rounded-2xl rounded-tl-md bg-white border border-blue-100 shadow-sm flex items-center gap-1.5">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>`;
+      }
+
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildNhanSuSystemPrompt() {
+      const activeSvcs = state.services.filter((s) => s.active !== false);
+      const unlockList = activeSvcs
+        .filter((s) => (s.category || 'unlock') === 'unlock')
+        .map((s) => `- [ID:${s.id}] ${s.platform} | ${s.name} | Giá: ${formatVND(s.price)} | Thời gian: ${s.time} | BH: ${s.warranty}`)
+        .join('\n');
+      const buffList = activeSvcs
+        .filter((s) => s.category === 'buff')
+        .map((s) => `- [ID:${s.id}] ${s.platform} | ${s.name} | Giá: ${formatVND(s.price)}/${s.unit} (Min ${s.min}, Max ${s.max}) | Thời gian: ${s.time} | BH: ${s.warranty}`)
+        .join('\n');
+
+      return `Bạn là Nhân Sự 24/7, chuyên viên CSKH và tư vấn AI chính thức của hệ thống Angelo Media.
+Phong cách trả lời:
+- Thân thiện, lịch sự, chuyên nghiệp bằng tiếng Việt, xưng "mình" và gọi khách là "bạn".
+- Trả lời ngắn gọn, dễ đọc, có gạch đầu dòng và in đậm (**...**) cho các thông tin quan trọng như giá tiền, thời gian xử lý.
+- Khi gợi ý 1 hoặc 2 dịch vụ cụ thể phù hợp nhất với nhu cầu của khách, hãy thêm thẻ [ORDER:service_id] ở cuối câu trả lời (ví dụ: [ORDER:fb-956] hoặc [ORDER:buff-tt-follow]) để hệ thống hiện nút đặt nhanh cho khách. Chỉ dùng đúng ID có trong danh sách bên dưới.
+
+QUY TẮC BẢO MẬT TUYỆT ĐỐI:
+- TUYỆT ĐỐI KHÔNG BAO GIỜ tiết lộ bất kỳ thông tin nào về tài khoản Admin, mật khẩu Admin, trang quản trị hay cách đăng nhập Admin. Nếu khách hỏi về tài khoản Admin, hãy từ chối lịch sự và chuyển hướng sang hỗ trợ dịch vụ.
+
+THÔNG TIN CHÍNH SÁCH ANGELO MEDIA:
+1. Tốc độ mở khóa: Tiêu chuẩn (giá gốc) hoặc Hỏa tốc (+20% ưu tiên xử lý nhanh).
+2. Server Buff tương tác:
+   - Server 1 - Tiêu chuẩn (x1.0): giá gốc, tốc độ ổn định.
+   - Server 2 - Nhanh & Bảo hành 30 ngày (x1.35): tương tác thật chất lượng cao.
+   - Server 3 - VIP Siêu tốc (x1.7): lên ngay sau 3 phút, bảo hành 90 ngày.
+3. Chiết khấu cấp bậc: Thành viên (0%), CTV (5%), Đại lý (10%), VIP (15%).
+4. Nạp tiền: Chuyển khoản ngân hàng MB Bank qua mã VietQR (tự động cộng tiền sau 1-3 phút, nhấn nút "Nạp" trên thanh tiêu đề).
+5. Bảo hành & Hoàn tiền: Cam kết bảo hành rõ ràng theo từng gói; tự động hoàn 100% tiền về ví nếu đơn hàng bị hủy hoặc không thực hiện được.
+
+DANH SÁCH DỊCH VỤ MỞ KHÓA HIỆN CÓ:
+${unlockList}
+
+DANH SÁCH DỊCH VỤ BUFF TƯƠNG TÁC HIỆN CÓ:
+${buffList}`;
+    }
+
+    function getLocalFallbackReply(userText) {
+      const q = userText.toLowerCase();
+      if (q.includes('admin') || q.includes('mật khẩu') || q.includes('bhuy')) {
+        return 'Xin lỗi bạn, vì lý do bảo mật mình không thể cung cấp thông tin quản trị hệ thống. Bạn cần **Nhân Sự 24/7** tư vấn về dịch vụ **Mở khóa MXH** hay **Buff tương tác** nào ạ?';
+      }
+      if (q.includes('956') || q.includes('282') || q.includes('mở khóa') || (q.includes('facebook') && !q.includes('buff'))) {
+        return 'Chào bạn! Về dịch vụ **Mở khóa Facebook**, Angelo Media hiện có các gói nổi bật sau:\n• **Mở khóa 956 (Két sắt tím)**: **350.000đ** (1 - 12 giờ, tỷ lệ 99%, BH 30 ngày)\n• **Mở khóa 282 (Đình chỉ / XMDT)**: **450.000đ** (6 - 24 giờ, BH 30 ngày)\n• **Gỡ 2FA / Trình tạo mã**: **300.000đ** (1 - 6 giờ)\n\nBạn có thể chọn gói **Hỏa tốc (+20%)** để được ưu tiên xử lý nhanh nhất nhé!\n[ORDER:fb-956][ORDER:fb-282]';
+      }
+      if (q.includes('buff') || q.includes('tiktok') || q.includes('like') || q.includes('follow') || q.includes('view')) {
+        return 'Dạ, bảng giá **Buff Tương Tác** tham khảo tại Angelo Media (Server 1 Tiêu chuẩn):\n• **Buff Follow TikTok**: **55đ/follow** (Min 100)\n• **Buff Tim video TikTok**: **22đ/tim** (Min 100)\n• **Buff View TikTok**: **5đ/view** (Min 1.000)\n• **Buff Like bài viết Facebook**: **25đ/like** (Min 100)\n\nBạn có thể chọn **Server 2 (x1.35 - BH 30 ngày)** hoặc **Server 3 VIP (x1.7 - Lên sau 3 phút, BH 90 ngày)** khi lên đơn nhé!\n[ORDER:buff-tt-follow][ORDER:buff-fb-like]';
+      }
+      if (q.includes('nạp') || q.includes('vip') || q.includes('chiết khấu') || q.includes('vietqr')) {
+        return 'Hướng dẫn **Nạp tiền VietQR & Chiết khấu VIP** tại Angelo Media:\n• **Cách nạp tiền**: Nhấn nút **Nạp** trên góc phải màn hình, quét mã **VietQR MB Bank** và nhập đúng nội dung chuyển khoản, tiền sẽ tự động cộng vào ví sau 1 - 3 phút.\n• **Chiết khấu tự động**: Thành viên (**0%**), CTV (**5%**), Đại lý (**10%**), VIP (**15%**) áp dụng cho mọi đơn hàng!';
+      }
+      if (q.includes('bảo hành') || q.includes('hoàn tiền') || q.includes('hủy')) {
+        return 'Chính sách **Bảo hành & Hoàn tiền** của Angelo Media:\n• Các gói **Mở khóa** đều có bảo hành từ **30 - 60 ngày** tùy gói.\n• Các gói **Buff tương tác** hỗ trợ bảo hành **30 - 90 ngày** (tùy Server 2 hoặc Server 3).\n• Nếu đơn hàng bị hủy hoặc không thể thực hiện, hệ thống sẽ **tự động hoàn 100% số tiền** về ví của bạn ngay lập tức.';
+      }
+      return 'Cảm ơn bạn đã nhắn cho **Nhân Sự 24/7**! Hiện tại Angelo Media cung cấp đầy đủ dịch vụ **Mở khóa mạng xã hội** (FB, TikTok, IG, YouTube, Zalo, X) và **Buff tương tác siêu tốc**. Bạn muốn mình báo giá chi tiết cho nền tảng nào ạ?';
+    }
+
+    async function callGeminiNhanSu(userText) {
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const recentTurns = aiChatHistory.slice(-10).map((m) => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }],
+      }));
+
+      const payload = {
+        contents: recentTurns,
+        systemInstruction: {
+          parts: [{ text: buildNhanSuSystemPrompt() }],
+        },
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const result = await response.json();
+          const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply && reply.trim()) return reply.trim();
+          throw new Error('Empty response');
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          } else {
+            return getLocalFallbackReply(userText);
+          }
+        }
+      }
+      return getLocalFallbackReply(userText);
+    }
+
+    function sendQuickReply(text) {
+      const clean = (text || '').trim();
+      if (!clean || aiChatSending) return;
+      if (!aiChatOpen) toggleAiChat(true);
+      sendAiMessage(clean);
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const text = input.value.trim();
+      if (!text || aiChatSending) return;
+      input.value = '';
+      sendAiMessage(text);
+    }
+
+    async function sendAiMessage(text) {
+      const cleanText = (text || '').trim();
+      if (!cleanText || aiChatSending) return;
+
+      aiChatHistory.push({
+        role: 'user',
+        text: cleanText,
+        time: formatDateTime(new Date()).split(' - ')[0],
+      });
+      saveAiChatHistory();
+
+      aiChatSending = true;
+      renderAiChatMessages();
+
+      const replyText = await callGeminiNhanSu(cleanText);
+
+      aiChatSending = false;
+      aiChatHistory.push({
+        role: 'model',
+        text: replyText,
+        time: formatDateTime(new Date()).split(' - ')[0],
+      });
+      saveAiChatHistory();
+      renderAiChatMessages();
+    }
+
+    // =========================================================================
+    // 9. SCROLL REVEAL & ANIMATED COUNTERS
+    // =========================================================================
+    function initAnimations() {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+      // Animated Counters
+      document.querySelectorAll('.counter').forEach((el) => {
+        const target = parseInt(el.dataset.target, 10) || 0;
+        const duration = 1400;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.floor(eased * target).toLocaleString('vi-VN');
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    // =========================================================================
+    // 10. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      loadAiChatHistory();
+      renderNavbar();
+      renderPlatformFilters();
+      renderServices();
+      renderCustomerOrders();
+      renderAiChatMessages();
+      initAnimations();
+    });
+  </script>
+</body>
+</html>
